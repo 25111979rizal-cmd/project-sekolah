@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE HEIST v2.0 — Game Documentation</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Share+Tech+Mono&family=Barlow:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:       #0a0b0d;
+    --surface:  #111318;
+    --card:     #161a22;
+    --border:   #252c3a;
+    --gold:     #c9a227;
+    --gold2:    #f0cc5a;
+    --red:      #d63031;
+    --green:    #00b894;
+    --blue:     #0984e3;
+    --muted:    #6b7280;
+    --text:     #dde1eb;
+    --heading:  #f5f0e8;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    font-weight: 400;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* --- NOISE OVERLAY --- */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0; opacity: .35;
+  }
+
+  /* --- HERO --- */
+  .hero {
+    position: relative;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% -10%, rgba(201,162,39,.18) 0%, transparent 70%),
+      linear-gradient(180deg, #0d0e12 0%, var(--bg) 100%);
+    text-align: center;
+    padding: 70px 20px 50px;
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .hero::after {
+    content: '';
+    position: absolute; bottom: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .hero-eyebrow {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: .75rem;
+    letter-spacing: .25em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    opacity: 0;
+    animation: fadeUp .6s .2s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(64px, 12vw, 130px);
+    letter-spacing: .08em;
+    color: var(--heading);
+    line-height: 1;
+    opacity: 0;
+    animation: fadeUp .7s .35s forwards;
+    text-shadow: 0 0 60px rgba(201,162,39,.25);
+  }
+  .hero-title span { color: var(--gold); }
+
+  .hero-sub {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: .85rem;
+    color: var(--muted);
+    margin-top: 14px;
+    letter-spacing: .1em;
+    opacity: 0;
+    animation: fadeUp .7s .5s forwards;
+  }
+
+  .hero-badges {
+    display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
+    margin-top: 28px;
+    opacity: 0;
+    animation: fadeUp .7s .65s forwards;
+  }
+  .badge {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: .7rem;
+    letter-spacing: .12em;
+    padding: 5px 14px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    background: rgba(255,255,255,.03);
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .badge.gold { border-color: var(--gold); color: var(--gold); }
+
+  /* --- NAV TABS --- */
+  .tab-nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,11,13,.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex; gap: 0; overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tab-nav::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: .72rem;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: none; border: none;
+    padding: 16px 22px;
+    cursor: pointer;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: color .2s, border-color .2s;
+    position: relative;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active {
+    color: var(--gold);
+    border-bottom-color: var(--gold);
+  }
+
+  /* --- CONTENT --- */
+  .tab-content { display: none; padding: 48px 20px 80px; max-width: 960px; margin: 0 auto; }
+  .tab-content.active { display: block; animation: fadeIn .3s ease; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+
+  /* --- SECTION TITLE --- */
+  .sec-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.2rem;
+    letter-spacing: .1em;
+    color: var(--heading);
+    margin-bottom: 6px;
+  }
+  .sec-title span { color: var(--gold); }
+  .sec-lead {
+    font-size: .9rem; color: var(--muted); margin-bottom: 36px;
+    font-family: 'Share Tech Mono', monospace;
+    letter-spacing: .05em;
+  }
+
+  /* --- CARD --- */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 24px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--gold), transparent);
+  }
+  .card-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.3rem; letter-spacing: .08em;
+    color: var(--heading); margin-bottom: 12px;
+  }
+  .card-title .tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: .65rem; letter-spacing: .1em;
+    padding: 2px 8px; border-radius: 2px;
+    margin-left: 10px; vertical-align: middle;
+  }
+  .tag-new { background: rgba(0,184,148,.15); color: var(--green); border: 1px solid rgba(0,184,148,.3); }
+  .tag-mod { background: rgba(9,132,227,.15); color: var(--blue); border: 1px solid rgba(9,132,227,.3); }
+
+  /* --- GRID --- */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+  @media(max-width:640px) { .grid2,.grid3 { grid-template-columns: 1fr; } }
+
+  /* --- CREW TABLE --- */
+  .crew-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+    margin-top: 8px;
+  }
+  .crew-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 18px;
+    transition: border-color .2s, transform .2s;
+  }
+  .crew-card:hover { border-color: var(--gold); transform: translateY(-2px); }
+  .crew-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem; letter-spacing: .08em;
+    color: var(--heading); margin-bottom: 2px;
+  }
+  .crew-role {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: .68rem; letter-spacing: .12em;
+    color: var(--gold); text-transform: uppercase; margin-bottom: 14px;
+  }
+  .stat-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .stat-pill {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: .68rem; padding: 3px 9px; border-radius: 2px;
+    background: rgba(255,255,255,.05); border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .stat-pill span { color: var(--gold2); font-weight: 700; }
+  .cost-row { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+  .cost-hire { font-size: .8rem; color: var(--green); font-weight: 600; }
+  .cost-bail { font-size: .75rem; color: var(--muted); }
+
+  /* --- SKILL BAR --- */
+  .skill-bar-wrap { margin: 4px 0; display: flex; align-items: center; gap: 10px; }
+  .skill-label { font-family: 'Share Tech Mono', monospace; font-size: .65rem; width: 28px; color: var(--muted); letter-spacing:.05em; }
+  .skill-bar { flex: 1; height: 5px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .skill-fill { height: 100%; border-radius: 99px; transition: width 1s cubic-bezier(.23,1,.32,1); }
+  .fill-hck { background: var(--blue); }
+  .fill-cmb { background: var(--red); }
+  .fill-stl { background: var(--green); }
+  .skill-val { font-family: 'Share Tech Mono', monospace; font-size: .65rem; color: var(--text); width: 12px; }
+
+  /* --- MISSION TABLE --- */
+  .mission-list { display: flex; flex-direction: column; gap: 12px; }
+  .mission-row {
+    display: grid; grid-template-columns: 1fr auto;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 4px; padding: 18px 20px; align-items: center; gap: 12px;
+    transition: border-color .2s;
+  }
+  .mission-row:hover { border-color: rgba(201,162,39,.4); }
+  .mission-name { font-family: 'Bebas Neue', sans-serif; font-size: 1.2rem; letter-spacing: .06em; color: var(--heading); }
+  .mission-stars { color: var(--gold); font-size: 1rem; letter-spacing: 2px; }
+  .mission-meta { display: flex; gap: 14px; margin-top: 6px; flex-wrap: wrap; }
+  .mission-meta span { font-family: 'Share Tech Mono', monospace; font-size: .68rem; color: var(--muted); }
+  .mission-meta span b { color: var(--text); }
+  .mission-money { font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; color: var(--gold); letter-spacing: .05em; }
+  .mission-money small { font-family: 'Share Tech Mono', monospace; font-size: .6rem; color: var(--muted); display: block; letter-spacing: .1em; margin-top: -2px; }
+
+  /* --- EQUIP LIST --- */
+  .equip-list { display: flex; flex-direction: column; gap: 10px; }
+  .equip-row {
+    display: flex; align-items: center; gap: 16px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 4px; padding: 14px 18px;
+  }
+  .equip-icon { font-size: 1.5rem; flex-shrink: 0; }
+  .equip-name { font-weight: 700; color: var(--heading); font-size: .95rem; }
+  .equip-bonus { font-family: 'Share Tech Mono', monospace; font-size: .7rem; color: var(--green); margin-top: 2px; }
+  .equip-price { margin-left: auto; font-family: 'Bebas Neue', sans-serif; font-size: 1.2rem; color: var(--gold); flex-shrink: 0; }
+  .equip-price.free { color: var(--muted); }
+
+  /* --- CODE BLOCK --- */
+  pre {
+    background: #080a0d;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px;
+    overflow-x: auto;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: .78rem;
+    line-height: 1.7;
+    color: #aab;
+    margin: 16px 0;
+  }
+  .kw { color: #7ecfff; }
+  .str { color: #f9ca74; }
+  .cm { color: #4a5568; font-style: italic; }
+  .fn { color: #81ecec; }
+  .num { color: #a29bfe; }
+
+  /* --- CALLOUT --- */
+  .callout {
+    border-left: 3px solid var(--gold);
+    background: rgba(201,162,39,.07);
+    padding: 14px 18px; border-radius: 0 4px 4px 0;
+    margin: 16px 0;
+    font-size: .88rem;
+  }
+  .callout.danger { border-left-color: var(--red); background: rgba(214,48,49,.07); }
+  .callout.success { border-left-color: var(--green); background: rgba(0,184,148,.07); }
+  .callout b { color: var(--heading); }
+
+  /* --- LIST --- */
+  ul.styled { list-style: none; padding: 0; }
+  ul.styled li {
+    padding: 8px 0 8px 20px; position: relative;
+    border-bottom: 1px solid rgba(255,255,255,.04);
+    font-size: .9rem; color: var(--text);
+    line-height: 1.6;
+  }
+  ul.styled li::before {
+    content: '▸'; color: var(--gold); position: absolute; left: 0; top: 8px;
+  }
+  ul.styled li:last-child { border-bottom: none; }
+
+  /* --- STAT TABLE --- */
+  table.stat-table {
+    width: 100%; border-collapse: collapse; font-size: .85rem;
+  }
+  table.stat-table th {
+    font-family: 'Share Tech Mono', monospace; font-size: .65rem;
+    letter-spacing: .1em; text-transform: uppercase;
+    color: var(--muted); padding: 10px 14px;
+    border-bottom: 1px solid var(--border); text-align: left;
+    background: rgba(255,255,255,.02);
+  }
+  table.stat-table td {
+    padding: 11px 14px; border-bottom: 1px solid rgba(255,255,255,.04);
+    color: var(--text); vertical-align: top;
+  }
+  table.stat-table tr:hover td { background: rgba(255,255,255,.02); }
+  table.stat-table td.gold { color: var(--gold); font-weight: 600; }
+  table.stat-table td.green { color: var(--green); }
+  table.stat-table td.red { color: var(--red); }
+
+  /* --- FLOWCHART --- */
+  .flow {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 0;
+    margin: 20px 0;
+  }
+  .flow-step {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 4px; padding: 12px 18px;
+    font-size: .82rem; font-weight: 600; color: var(--heading);
+    text-align: center; min-width: 100px;
+  }
+  .flow-step small { display: block; font-family: 'Share Tech Mono', monospace; font-size: .62rem; color: var(--muted); margin-top: 3px; font-weight: 400; }
+  .flow-arrow {
+    color: var(--gold); font-size: 1.2rem; padding: 0 6px; flex-shrink: 0;
+  }
+  @media(max-width:580px) {
+    .flow { flex-direction: column; align-items: stretch; }
+    .flow-arrow { transform: rotate(90deg); text-align: center; }
+  }
+
+  /* --- FOOTER --- */
+  footer {
+    text-align: center; padding: 32px 20px;
+    border-top: 1px solid var(--border);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: .7rem; color: var(--muted); letter-spacing: .1em;
+  }
+  footer span { color: var(--gold); }
+
+  /* --- SCROLLBAR --- */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--gold); }
+
+  /* --- ENDING TABLE --- */
+  .ending-grid { display: grid; gap: 12px; }
+  .ending-card {
+    display: grid; grid-template-columns: 50px 1fr;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 4px; overflow: hidden;
+  }
+  .ending-rank {
+    font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem;
+    display: flex; align-items: center; justify-content: center;
+    border-right: 1px solid var(--border);
+  }
+  .ending-body { padding: 14px 16px; }
+  .ending-name { font-weight: 700; color: var(--heading); margin-bottom: 4px; font-size: .95rem; }
+  .ending-cond { font-family: 'Share Tech Mono', monospace; font-size: .68rem; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow">// C++ Console Game Documentation</div>
+  <div class="hero-title">THE<span> HEIST</span></div>
+  <div class="hero-sub">VERSION 2.0 — IMPROVED EDITION</div>
+  <div class="hero-badges">
+    <span class="badge gold">C++17</span>
+    <span class="badge">Console RPG</span>
+    <span class="badge">Bahasa Indonesia</span>
+    <span class="badge gold">3 NEW Features</span>
+  </div>
+</div>
+
+<!-- TABS -->
+<nav class="tab-nav">
+  <button class="tab-btn active" onclick="showTab('overview')">Overview</button>
+  <button class="tab-btn" onclick="showTab('mechanics')">Mekanik Game</button>
+  <button class="tab-btn" onclick="showTab('crew')">Daftar Kru</button>
+  <button class="tab-btn" onclick="showTab('missions')">Misi & Bank</button>
+  <button class="tab-btn" onclick="showTab('equipment')">Equipment</button>
+  <button class="tab-btn" onclick="showTab('system')">Sistem & Kode</button>
+  <button class="tab-btn" onclick="showTab('endings')">Ending & Ranking</button>
+</nav>
+
+<!-- ======================= OVERVIEW ======================= -->
+<div id="tab-overview" class="tab-content active">
+  <div class="sec-title">GAME <span>OVERVIEW</span></div>
+  <div class="sec-lead">// Ringkasan lengkap game The Heist v2.0</div>
+
+  <div class="card">
+    <div class="card-title">Apa itu The Heist v2.0?</div>
+    <p style="font-size:.9rem;line-height:1.8;color:var(--text)">
+      The Heist adalah game console berbasis C++ di mana pemain berperan sebagai pemimpin kawanan perampok bank. Tujuan utama adalah merampok 5 bank dari yang paling kecil hingga yang terbesar, membangun reputasi kriminal, dan mengumpulkan uang sebanyak mungkin sebelum polisi menangkapmu.
+    </p>
+    <div style="margin-top:18px;" class="flow">
+      <div class="flow-step">Rekrut Kru<small>Bayar hire cost</small></div>
+      <div class="flow-arrow">▶</div>
+      <div class="flow-step">Beli Equipment<small>Tingkatkan bonus</small></div>
+      <div class="flow-arrow">▶</div>
+      <div class="flow-step">Pilih Misi<small>5 bank target</small></div>
+      <div class="flow-arrow">▶</div>
+      <div class="flow-step">Pilih Kru<small>Siapa yang ikut</small></div>
+      <div class="flow-arrow">▶</div>
+      <div class="flow-step">Eksekusi<small>Sukses / Gagal</small></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Fitur Baru v2.0 <span class="tag tag-new">NEW</span></div>
+      <ul class="styled">
+        <li><b>Jail System</b> — Kru tertangkap bisa ditebus dengan uang (2× hire cost)</li>
+        <li><b>Dynamic Loyalty</b> — Loyalty hanya berubah pada kru yang ikut misi, bukan semua kru</li>
+        <li><b>Crew Selection</b> — Pemain bisa memilih siapa saja yang dibawa ke setiap misi</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title">Kondisi Game Over</div>
+      <ul class="styled">
+        <li><b style="color:var(--red)">Suspicion ≥ 100</b> — Polisi menangkapmu, tamat</li>
+        <li><b style="color:var(--red)">Semua Kru Tumbang</b> — Tidak ada yang tersisa (dan tidak ada di penjara)</li>
+        <li>Kru di penjara <b>tidak</b> dihitung sebagai tumbang — tebus dulu!</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Statistik Pemain</div>
+    <table class="stat-table">
+      <thead><tr><th>Stat</th><th>Rentang</th><th>Efek</th></tr></thead>
+      <tbody>
+        <tr><td class="gold">Money</td><td>$0 — tak terbatas</td><td>Untuk rekrut, beli equip, tebus kru</td></tr>
+        <tr><td class="gold">Reputation</td><td>0 — 100</td><td>+Success rate, pengaruhi ending & ranking</td></tr>
+        <tr><td style="color:var(--red)">Suspicion</td><td>0 — 100</td><td>≥100 = Game Over. Naik tiap misi/event</td></tr>
+        <tr><td>Heists Done</td><td>0 — 5</td><td>Hitung progress & pengaruhi ending</td></tr>
+        <tr><td>Equip Level</td><td>1 — 6</td><td>Index equipment tertinggi yang dimiliki</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout">
+    <b>💡 Tips Awal:</b> Mulai dengan merekrut Kai (Driver, $1.800) dan Viper (Gunman, $2.000) — termurah dan cukup andal untuk bank pertama. Simpan uang untuk Advanced Drill ($4.000) sesegera mungkin.
+  </div>
+</div>
+
+<!-- ======================= MECHANICS ======================= -->
+<div id="tab-mechanics" class="tab-content">
+  <div class="sec-title">MEKANIK <span>GAME</span></div>
+  <div class="sec-lead">// Penjelasan sistem-sistem utama dalam game</div>
+
+  <div class="card">
+    <div class="card-title">Formula Success Rate</div>
+    <pre><span class="kw">int</span> base       = <span class="num">50</span>;
+<span class="kw">int</span> crewSkill  = selectedCrewSkill(selected, skillType);
+<span class="kw">int</span> equipBonus = equipBonus();          <span class="cm">// max +42</span>
+<span class="kw">int</span> secPenalty = securityLevel * <span class="num">7</span>;    <span class="cm">// max -35</span>
+<span class="kw">int</span> alertPen   = policeAlert * <span class="num">2</span>;       <span class="cm">// max -20</span>
+<span class="kw">int</span> repBonus    = reputation / <span class="num">10</span>;
+
+rate = base + crewSkill + equipBonus - secPenalty - alertPen + repBonus;
+rate = <span class="fn">max</span>(<span class="num">5</span>, <span class="fn">min</span>(<span class="num">95</span>, rate));           <span class="cm">// clamp 5%–95%</span></pre>
+    <div class="callout success">
+      Success rate <b>tidak pernah lebih dari 95%</b> dan tidak pernah kurang dari <b>5%</b> — selalu ada risiko!
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Metode Eksekusi</div>
+      <table class="stat-table">
+        <thead><tr><th>Metode</th><th>Skill Dipakai</th></tr></thead>
+        <tbody>
+          <tr><td>Ventilasi</td><td class="green">Stealth</td></tr>
+          <tr><td>Pintu Depan</td><td style="color:var(--red)">Combat</td></tr>
+          <tr><td>Menyamar</td><td class="green">Stealth</td></tr>
+          <tr><td>Hacking Sistem</td><td style="color:var(--blue)">Hacking</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title">Skill Bonus per Role</div>
+      <table class="stat-table">
+        <thead><tr><th>Role</th><th>Misi Cocok</th><th>Bonus</th></tr></thead>
+        <tbody>
+          <tr><td>Hacker</td><td>Hacking</td><td class="gold">hacking × 2</td></tr>
+          <tr><td>Gunman</td><td>Combat</td><td class="gold">combat × 2</td></tr>
+          <tr><td>Infiltrator</td><td>Stealth</td><td class="gold">stealth × 2</td></tr>
+          <tr><td>Driver</td><td>Drive</td><td class="gold">combat + stealth</td></tr>
+          <tr><td>Mastermind</td><td>Plan</td><td class="gold">(hacking+stealth)×2</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Random Events (tiap misi)</div>
+    <table class="stat-table">
+      <thead><tr><th>Roll (1–100)</th><th>Event</th><th>Efek</th></tr></thead>
+      <tbody>
+        <tr><td>1–15</td><td class="green">ALARM RUSAK</td><td>Success rate +15</td></tr>
+        <tr><td>16–30</td><td style="color:var(--red)">KRU PANIK</td><td>Success rate −10</td></tr>
+        <tr><td>31–45</td><td style="color:var(--red)">POLISI CEPAT</td><td>Success rate −15, Suspicion +10</td></tr>
+        <tr><td>46–55</td><td class="green">INSIDER TIP</td><td>Success rate +8</td></tr>
+        <tr><td>56–100</td><td class="gold">—</td><td>Tidak ada event</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Sistem Loyalty <span class="tag tag-new">NEW v2.0</span></div>
+    <ul class="styled">
+      <li>Loyalty rentang <b>0–10</b>. Kru baru mulai dengan loyalty sesuai data awal.</li>
+      <li><b>Heist sukses:</b> loyalty kru yang ikut misi <b>+1</b> (maks 10)</li>
+      <li><b>Heist gagal:</b> loyalty kru yang ikut misi <b>−1</b> (min 0)</li>
+      <li>Kru yang <b>tidak dibawa</b> ke misi loyaltynya <b>tidak berubah</b></li>
+      <li><b style="color:var(--red)">Loyalty ≤ 2:</b> risiko pengkhianatan 40% saat misi! Kru bisa capturing diri sendiri + suspicion +15 + success rate −20</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Jail System <span class="tag tag-new">NEW v2.0</span></div>
+    <div class="grid2" style="gap:14px;margin-top:8px">
+      <div>
+        <p style="font-size:.85rem;line-height:1.7">Kru bisa tertangkap saat misi gagal. Setiap kru yang ikut misi punya chance tertangkap:</p>
+        <pre style="margin-top:10px"><span class="cm">// Chance tertangkap tiap kru:</span>
+<span class="num">30</span> + securityLevel * <span class="num">5</span> <span class="cm">// %</span>
+<span class="cm">// Level 5 bank = 55% chance!</span></pre>
+      </div>
+      <div>
+        <ul class="styled">
+          <li>Kru di penjara <b>tidak bisa diajak misi</b></li>
+          <li>Biaya tebus = <b>2× hire cost</b> awal</li>
+          <li>Kru keluar penjara dengan <b>HP 60</b></li>
+          <li>Menu tebus: <b>Opsi 6</b> di markas</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Random Events di Markas</div>
+    <table class="stat-table">
+      <thead><tr><th>Chance</th><th>Event</th><th>Pilihan</th></tr></thead>
+      <tbody>
+        <tr><td>15%</td><td style="color:var(--red)">Razia Polisi</td><td>Suspicion +20 (otomatis)</td></tr>
+        <tr><td>10%</td><td class="gold">Informan</td><td>Bayar $2.000 → Suspicion −15</td></tr>
+        <tr><td>7%</td><td class="green">Brankas Lama</td><td>+$1.500 (otomatis)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ======================= CREW ======================= -->
+<div id="tab-crew" class="tab-content">
+  <div class="sec-title">DAFTAR <span>KRU</span></div>
+  <div class="sec-lead">// 10 karakter tersedia untuk direkrut — maks 5 kru aktif</div>
+
+  <div class="callout" style="margin-bottom:24px">
+    <b>Keterangan:</b> HCK = Hacking · CMB = Combat · STL = Stealth · LOY = Loyalty awal · HP = 100 (baru direkrut)
+  </div>
+
+  <div class="crew-grid" id="crew-grid">
+    <!-- JS-generated -->
+  </div>
+</div>
+
+<!-- ======================= MISSIONS ======================= -->
+<div id="tab-missions" class="tab-content">
+  <div class="sec-title">MISI & <span>TARGET BANK</span></div>
+  <div class="sec-lead">// 5 bank dengan kesulitan meningkat — harus diselesaikan berurutan</div>
+
+  <div class="mission-list">
+    <!-- JS-generated -->
+  </div>
+
+  <div style="margin-top:32px">
+    <div class="sec-title" style="font-size:1.4rem">UANG <span>YANG DIDAPAT</span></div>
+    <p style="font-size:.85rem;color:var(--muted);margin:8px 0 16px;font-family:'Share Tech Mono',monospace">Formula: maxMoney × (0.4 + roll/200.0), capped pada maxMoney</p>
+    <div class="callout">
+      <b>Minimum yang didapat ≈ 40% dari maxMoney</b> (saat roll = 1). Semakin tinggi roll, semakin besar hasil. Roll sempurna mendekati 100% maxMoney.
+    </div>
+  </div>
+
+  <div style="margin-top:28px">
+    <div class="sec-title" style="font-size:1.4rem">OPSI <span>SANDERA</span></div>
+    <div class="grid2" style="margin-top:12px">
+      <div class="card" style="margin:0">
+        <div class="card-title">✅ Ambil Sandera</div>
+        <ul class="styled">
+          <li>Success rate <b>+10%</b></li>
+          <li>Reputasi <b>−10</b> setelah selesai</li>
+        </ul>
+      </div>
+      <div class="card" style="margin:0">
+        <div class="card-title">❌ Tidak Ambil</div>
+        <ul class="styled">
+          <li>Reputasi aman, tidak ada penalti</li>
+          <li>Success rate lebih rendah</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= EQUIPMENT ======================= -->
+<div id="tab-equipment" class="tab-content">
+  <div class="sec-title">TOKO <span>EQUIPMENT</span></div>
+  <div class="sec-lead">// 6 item tersedia — bonus dijumlahkan dari semua yang dimiliki</div>
+
+  <div class="equip-list" id="equip-list">
+    <!-- JS-generated -->
+  </div>
+
+  <div style="margin-top:28px" class="card">
+    <div class="card-title">Total Bonus Maksimal</div>
+    <p style="font-size:.9rem;color:var(--text);line-height:1.8">
+      Jika semua equipment dibeli, bonus total = <b style="color:var(--gold2)">+42 poin</b> ke success rate.
+      Equipment tidak ada yang mengurangi success rate — semua bersifat positif.
+    </p>
+    <pre style="margin-top:14px"><span class="cm">// Perhitungan bonus:</span>
+<span class="fn">equipBonus</span>() {
+  <span class="kw">int</span> bonus = <span class="num">0</span>;
+  <span class="kw">if</span> (ownedEquip[<span class="num">1</span>]) bonus += <span class="num">8</span>;   <span class="cm">// Advanced Drill</span>
+  <span class="kw">if</span> (ownedEquip[<span class="num">2</span>]) bonus += <span class="num">10</span>;  <span class="cm">// Signal Jammer</span>
+  <span class="kw">if</span> (ownedEquip[<span class="num">3</span>]) bonus += <span class="num">5</span>;   <span class="cm">// Better Mask</span>
+  <span class="kw">if</span> (ownedEquip[<span class="num">4</span>]) bonus += <span class="num">7</span>;   <span class="cm">// Faster Van</span>
+  <span class="kw">if</span> (ownedEquip[<span class="num">5</span>]) bonus += <span class="num">12</span>;  <span class="cm">// Insider Info</span>
+  <span class="kw">return</span> bonus;  <span class="cm">// Basic Tools tidak memberi bonus</span>
+}</pre>
+  </div>
+</div>
+
+<!-- ======================= SYSTEM ======================= -->
+<div id="tab-system" class="tab-content">
+  <div class="sec-title">SISTEM <span>& KODE</span></div>
+  <div class="sec-lead">// Arsitektur kode dan struktur data utama</div>
+
+  <div class="card">
+    <div class="card-title">Struktur Kelas</div>
+    <div class="grid3">
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:16px">
+        <div style="font-family:'Bebas Neue',sans-serif;color:var(--gold);font-size:1.1rem;margin-bottom:8px">CrewMember</div>
+        <div style="font-family:'Share Tech Mono',monospace;font-size:.68rem;color:var(--muted);line-height:2">
+          name, role<br>hacking, combat, stealth<br>loyalty (0–10)<br>health (0–100)<br>captured (bool)<br>hireCost, bailCost
+        </div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:16px">
+        <div style="font-family:'Bebas Neue',sans-serif;color:var(--gold);font-size:1.1rem;margin-bottom:8px">Player</div>
+        <div style="font-family:'Share Tech Mono',monospace;font-size:.68rem;color:var(--muted);line-height:2">
+          money, reputation<br>suspicion, heistsDone<br>crew[5]<br>ownedEquip[6]<br>equipLevel<br>ending, gameOver
+        </div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:16px">
+        <div style="font-family:'Bebas Neue',sans-serif;color:var(--gold);font-size:1.1rem;margin-bottom:8px">Mission</div>
+        <div style="font-family:'Share Tech Mono',monospace;font-size:.68rem;color:var(--muted);line-height:2">
+          bankName<br>securityLevel (1–5)<br>maxMoney<br>policeAlert (1–10)<br>difficulty (1–5)
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Alur Game Loop</div>
+    <pre><span class="fn">playLoop</span>() {
+  <span class="kw">while</span> (!player.gameOver) {
+    <span class="fn">randomEventCheck</span>();    <span class="cm">// 32% chance event tiap turn</span>
+    <span class="kw">if</span> (<span class="fn">checkGameOver</span>()) <span class="kw">break</span>;
+    <span class="fn">showGameMenu</span>();        <span class="cm">// 8 opsi menu markas</span>
+    <span class="kw">switch</span> (choice) {
+      <span class="kw">case</span> <span class="num">1</span>: <span class="fn">selectCrew</span>() → <span class="fn">mission.execute</span>(player, selected);
+      <span class="kw">case</span> <span class="num">2</span>: <span class="fn">recruitMenu</span>();
+      <span class="kw">case</span> <span class="num">3</span>: <span class="fn">shopMenu</span>();
+      <span class="kw">case</span> <span class="num">4</span>: <span class="fn">displayStatus</span>();
+      <span class="kw">case</span> <span class="num">5</span>: <span class="fn">healCrewMenu</span>();   <span class="cm">// $500 = +50 HP</span>
+      <span class="kw">case</span> <span class="num">6</span>: <span class="fn">jailMenu</span>();        <span class="cm">// [NEW] tebus kru</span>
+      <span class="kw">case</span> <span class="num">7</span>: <span class="fn">saveGame</span>();
+      <span class="kw">case</span> <span class="num">8</span>: <span class="kw">return</span>;
+    }
+  }
+}</pre>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Save / Load System</div>
+      <p style="font-size:.85rem;color:var(--text);line-height:1.7;margin-bottom:12px">Data disimpan ke file <code style="font-family:'Share Tech Mono',monospace;color:var(--gold)">heist_save.dat</code> dalam format teks biasa.</p>
+      <pre><span class="cm">// Format save file:</span>
+money reputation suspicion heistsDone currentLevel
+crewCount
+name role hck cmb stl loy hp captured hireCost bailCost
+<span class="cm">// (per kru)</span>
+6
+ownedEquip[0..5]</pre>
+    </div>
+    <div class="card">
+      <div class="card-title">Injury System</div>
+      <ul class="styled">
+        <li>Tiap kru yang ikut misi <b>sukses</b> punya <b>20% chance</b> terluka</li>
+        <li>Damage acak: <b>10–30 HP</b></li>
+        <li>Kru HP 0 = tidak bisa ikut misi</li>
+        <li>Penyembuhan: <b>$500</b> di Rumah Sakit (+50 HP, maks 100)</li>
+        <li>Kru keluar penjara: HP <b>60</b> (reduced)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Menu Utama & Navigasi</div>
+    <table class="stat-table">
+      <thead><tr><th>#</th><th>Opsi</th><th>Fungsi</th></tr></thead>
+      <tbody>
+        <tr><td class="gold">1</td><td>Jalankan Heist</td><td>Pilih bank → pilih kru → pilih metode → eksekusi</td></tr>
+        <tr><td class="gold">2</td><td>Rekrut Kru</td><td>Lihat & rekrut dari 10 kru tersedia</td></tr>
+        <tr><td class="gold">3</td><td>Toko Equipment</td><td>Beli 5 equipment berbayar</td></tr>
+        <tr><td class="gold">4</td><td>Lihat Status</td><td>Tampilkan semua statistik & daftar kru</td></tr>
+        <tr><td class="gold">5</td><td>Rumah Sakit</td><td>Pulihkan HP kru ($500/kru)</td></tr>
+        <tr><td class="gold">6</td><td>Penjara <span class="tag tag-new">NEW</span></td><td>Tebus kru yang tertangkap polisi</td></tr>
+        <tr><td class="gold">7</td><td>Simpan Game</td><td>Simpan ke heist_save.dat</td></tr>
+        <tr><td class="gold">8</td><td>Keluar</td><td>Kembali ke menu utama</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ======================= ENDINGS ======================= -->
+<div id="tab-endings" class="tab-content">
+  <div class="sec-title">ENDING <span>& RANKING</span></div>
+  <div class="sec-lead">// Semua kemungkinan akhir cerita dan sistem penilaian</div>
+
+  <div class="sec-title" style="font-size:1.3rem;margin-bottom:16px">JENIS <span>ENDING</span></div>
+  <div class="ending-grid" id="ending-grid"></div>
+
+  <div style="margin-top:36px">
+    <div class="sec-title" style="font-size:1.3rem;margin-bottom:16px">SISTEM <span>RANKING</span></div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <table class="stat-table" style="margin:0">
+        <thead><tr><th>Rank</th><th>Label</th><th>Syarat (Uang)</th></tr></thead>
+        <tbody>
+          <tr><td style="font-family:'Bebas Neue',sans-serif;font-size:1.4rem;color:#ffd700">S</td><td class="gold">MASTER CRIMINAL</td><td>≥ $1.000.000</td></tr>
+          <tr><td style="font-family:'Bebas Neue',sans-serif;font-size:1.4rem;color:#c0c0c0">A</td><td>PROFESSIONAL</td><td>≥ $500.000</td></tr>
+          <tr><td style="font-family:'Bebas Neue',sans-serif;font-size:1.4rem;color:#cd7f32">B</td><td>JOURNEYMAN</td><td>≥ $200.000</td></tr>
+          <tr><td style="font-family:'Bebas Neue',sans-serif;font-size:1.4rem;color:var(--muted)">C</td><td>AMATEUR</td><td>≥ $50.000</td></tr>
+          <tr><td style="font-family:'Bebas Neue',sans-serif;font-size:1.4rem;color:var(--red)">D</td><td>ROOKIE</td><td>&lt; $50.000</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div style="margin-top:28px" class="card">
+    <div class="card-title">Tips untuk Ending Terbaik</div>
+    <ul class="styled">
+      <li>Targetkan uang <b>≥ $1.000.000</b> untuk rank S. Central National Bank (maks $700.000) saja tidak cukup — harus rampok beberapa bank besar.</li>
+      <li>Jaga loyalty kru <b>≥ 3</b> untuk menghindari pengkhianatan. Jangan bawa kru loyalty rendah ke misi sulit.</li>
+      <li>Beli <b>Insider Info ($8.000)</b> sesegera mungkin — bonus +12 terbesar dari semua equipment.</li>
+      <li>Jika suspicion mendekati 80, beli info dari informan ($2.000 → −15) sebelum misi berikutnya.</li>
+      <li>Pilih metode <b>Hacking</b> dengan Rex atau Cipher untuk bank keamanan tinggi — bonus maksimal.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <span>THE HEIST v2.0</span> — C++ Console Game Documentation &nbsp;|&nbsp; Dibuat dengan <span>♠</span>
+</footer>
+
+<script>
+// ===================== DATA =====================
+const crewData = [
+  { name:"Rex",    role:"Hacker",      hck:9, cmb:2, stl:5, loy:8,  cost:3000  },
+  { name:"Mia",    role:"Infiltrator", hck:4, cmb:3, stl:9, loy:9,  cost:4000  },
+  { name:"Blade",  role:"Gunman",      hck:2, cmb:9, stl:3, loy:6,  cost:2500  },
+  { name:"Ghost",  role:"Infiltrator", hck:3, cmb:4, stl:10,loy:7,  cost:5000  },
+  { name:"Duke",   role:"Driver",      hck:3, cmb:7, stl:6, loy:8,  cost:2000  },
+  { name:"Nova",   role:"Mastermind",  hck:7, cmb:5, stl:7, loy:9,  cost:6000  },
+  { name:"Viper",  role:"Gunman",      hck:3, cmb:8, stl:5, loy:4,  cost:2000  },
+  { name:"Cipher", role:"Hacker",      hck:8, cmb:3, stl:6, loy:7,  cost:4500  },
+  { name:"Kai",    role:"Driver",      hck:4, cmb:6, stl:7, loy:5,  cost:1800  },
+  { name:"Zara",   role:"Mastermind",  hck:6, cmb:6, stl:8, loy:10, cost:7000  },
+];
+
+const missionData = [
+  { name:"First City Bank",       sec:1, max:20000,  alert:2,  diff:1 },
+  { name:"Riverside Savings",     sec:2, max:50000,  alert:4,  diff:2 },
+  { name:"Metro Trust Bank",      sec:3, max:120000, alert:5,  diff:3 },
+  { name:"Grand Federal Bank",    sec:4, max:280000, alert:7,  diff:4 },
+  { name:"Central National Bank", sec:5, max:700000, alert:10, diff:5 },
+];
+
+const equipData = [
+  { name:"Basic Tools",    icon:"🔧", bonus:0,  cost:0,    desc:"Item awal, tidak memberi bonus" },
+  { name:"Advanced Drill", icon:"⚙️", bonus:8,  cost:4000, desc:"+8 success rate" },
+  { name:"Signal Jammer",  icon:"📡", bonus:10, cost:6000, desc:"+10 success rate" },
+  { name:"Better Mask",    icon:"🎭", bonus:5,  cost:3000, desc:"+5 success rate" },
+  { name:"Faster Van",     icon:"🚐", bonus:7,  cost:5000, desc:"+7 success rate" },
+  { name:"Insider Info",   icon:"📁", bonus:12, cost:8000, desc:"+12 success rate (tertinggi!)" },
+];
+
+const endingData = [
+  { rank:"💀", color:"#d63031", name:"DITANGKAP",         cond:"Suspicion ≥ 100 — polisi menemukan jejakmu. Penjara seumur hidup." },
+  { rank:"🗡️", color:"#e17055", name:"DIKHIANATI",        cond:"Kru dengan loyalty ≤ 2 mengkhianatimu dan kabur bersama hasil rampokan." },
+  { rank:"😔", color:"#636e72", name:"GAGAL — SENDIRIAN", cond:"Semua kru tumbang atau di penjara. Tidak ada yang tersisa." },
+  { rank:"🏝️", color:"#c9a227", name:"LEGENDA KRIMINAL",  cond:"5 heist selesai DAN uang ≥ $500.000. Pensiun ke pulau pribadi!" },
+  { rank:"✈️", color:"#00b894", name:"KABUR SUKSES",       cond:"≥ 3 heist selesai (tapi tidak memenuhi syarat Legenda). Hidup tenang di luar negeri." },
+  { rank:"💼", color:"#74b9ff", name:"ENDING BIASA",       cond:"Menyelesaikan semua heist tapi kondisi lain tidak terpenuhi. Menghilang dengan uang secukupnya." },
+];
+
+// ===================== RENDER =====================
+function renderCrew() {
+  const roleColors = {
+    "Hacker":"#0984e3", "Infiltrator":"#00b894",
+    "Gunman":"#d63031", "Driver":"#fdcb6e", "Mastermind":"#a29bfe"
+  };
+  const grid = document.getElementById('crew-grid');
+  grid.innerHTML = crewData.map(c => `
+    <div class="crew-card">
+      <div class="crew-name">${c.name}</div>
+      <div class="crew-role" style="color:${roleColors[c.role]}">${c.role}</div>
+      <div>
+        <div class="skill-bar-wrap">
+          <div class="skill-label">HCK</div>
+          <div class="skill-bar"><div class="skill-fill fill-hck" style="width:${c.hck*10}%"></div></div>
+          <div class="skill-val">${c.hck}</div>
+        </div>
+        <div class="skill-bar-wrap">
+          <div class="skill-label">CMB</div>
+          <div class="skill-bar"><div class="skill-fill fill-cmb" style="width:${c.cmb*10}%"></div></div>
+          <div class="skill-val">${c.cmb}</div>
+        </div>
+        <div class="skill-bar-wrap">
+          <div class="skill-label">STL</div>
+          <div class="skill-bar"><div class="skill-fill fill-stl" style="width:${c.stl*10}%"></div></div>
+          <div class="skill-val">${c.stl}</div>
+        </div>
+      </div>
+      <div class="cost-row">
+        <span class="cost-hire">Hire: $${c.cost.toLocaleString()}</span>
+        <span class="cost-bail">Bail: $${(c.cost*2).toLocaleString()}</span>
+      </div>
+      <div class="stat-row" style="margin-top:10px">
+        <span class="stat-pill">LOY <span>${c.loy}/10</span></span>
+        <span class="stat-pill">TOTAL <span>${c.hck+c.cmb+c.stl}</span></span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderMissions() {
+  const list = document.querySelector('.mission-list');
+  const stars = n => '★'.repeat(n) + '☆'.repeat(5-n);
+  list.innerHTML = missionData.map((m, i) => `
+    <div class="mission-row">
+      <div>
+        <div class="mission-name">${i+1}. ${m.name}</div>
+        <div class="mission-stars">${stars(m.diff)}</div>
+        <div class="mission-meta">
+          <span>Keamanan: <b>${m.sec}/5</b></span>
+          <span>Kewaspadaan: <b>${m.alert}/10</b></span>
+          <span>Kesulitan: <b>${m.diff}/5</b></span>
+          <span>Penalti Keamanan: <b style="color:var(--red)">−${m.sec*7}%</b></span>
+          <span>Penalti Alert: <b style="color:var(--red)">−${m.alert*2}%</b></span>
+        </div>
+      </div>
+      <div style="text-align:right">
+        <div class="mission-money">$${m.max.toLocaleString()}<small>MAKS</small></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderEquip() {
+  const list = document.getElementById('equip-list');
+  list.innerHTML = equipData.map(e => `
+    <div class="equip-row">
+      <div class="equip-icon">${e.icon}</div>
+      <div>
+        <div class="equip-name">${e.name}</div>
+        <div class="equip-bonus">${e.bonus > 0 ? '+' + e.bonus + ' success rate — ' : ''}${e.desc}</div>
+      </div>
+      <div class="equip-price ${e.cost===0?'free':''}">${e.cost===0?'GRATIS':'$'+e.cost.toLocaleString()}</div>
+    </div>
+  `).join('');
+}
+
+function renderEndings() {
+  const grid = document.getElementById('ending-grid');
+  grid.innerHTML = endingData.map(e => `
+    <div class="ending-card">
+      <div class="ending-rank" style="color:${e.color};background:rgba(0,0,0,.2)">${e.rank}</div>
+      <div class="ending-body">
+        <div class="ending-name" style="color:${e.color}">${e.name}</div>
+        <div class="ending-cond">${e.cond}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ===================== TABS =====================
+function showTab(id) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ===================== INIT =====================
+renderCrew();
+renderMissions();
+renderEquip();
+renderEndings();
+
+// Animate skill bars when crew tab first visible
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.querySelectorAll('.skill-fill').forEach(bar => {
+        const w = bar.style.width;
+        bar.style.width = '0';
+        setTimeout(() => bar.style.width = w, 100);
+      });
+    }
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.crew-card').forEach(c => observer.observe(c));
+</script>
+</body>
+</html>
